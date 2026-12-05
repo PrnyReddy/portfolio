@@ -18,6 +18,17 @@ const projects = [
   {
     n: '01',
     hueVar: '--h1',
+    title: 'Retrieval Gate',
+    type: 'RAG Evaluation',
+    desc: 'Scores four search setups for a RAG app against human-labelled queries and fails the build when quality drops. Hybrid search came out best; the reranker made it worse and far slower.',
+    tech: ['Python', 'FastEmbed', 'NumPy', 'GitHub Actions'],
+    href: 'https://rag.prny.tech',
+    cta: 'Open the report',
+    source: 'https://github.com/PrnyReddy/retrieval-gate',
+  },
+  {
+    n: '02',
+    hueVar: '--h2',
     title: 'Collaborative Whiteboard',
     type: 'Full-Stack Application',
     desc: 'Real-time collaborative whiteboard: multiple users draw and brainstorm together over socket communication.',
@@ -26,8 +37,8 @@ const projects = [
     cta: 'Live demo',
   },
   {
-    n: '02',
-    hueVar: '--h2',
+    n: '03',
+    hueVar: '--h1',
     title: 'Multi-Agent Course Summarizer',
     type: 'AI & GenAI System',
     desc: 'Multi-agent LLM pipeline that turns YouTube videos or text into summaries, quizzes and glossaries, with model routing, retries and Redis caching.',
@@ -36,8 +47,8 @@ const projects = [
     cta: 'Source code',
   },
   {
-    n: '03',
-    hueVar: '--h1',
+    n: '04',
+    hueVar: '--h2',
     title: 'Jupiter Router Explorer',
     type: 'Hackathon Project',
     desc: 'Visualizes and compares Jupiter token-swap routes on Solana, with route graphs, price impact and slippage details. Built for the Namaste Jupiverse hackathon.',
@@ -163,6 +174,7 @@ export default function App() {
                 <p className="desc">{p.desc}</p>
                 <ul>{p.tech.map((t) => <li key={t} className="glass-chip">{t}</li>)}</ul>
                 <a className="glass-btn" href={p.href} target="_blank" rel="noopener noreferrer">{p.cta} ↗</a>
+                {p.source && <a className="glass-btn" style={{ marginLeft: '.75rem' }} href={p.source} target="_blank" rel="noopener noreferrer">Source ↗</a>}
               </div>
             </article>
           ))}

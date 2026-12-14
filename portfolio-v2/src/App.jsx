@@ -17,7 +17,6 @@ const heat = { light: heatScale(palette.accent), dark: heatScale(palette.accent)
 const projects = [
   {
     title: 'Retrieval Gate',
-    shot: '/shots/rag.jpg',
     type: 'RAG Evaluation',
     desc: 'Scores four search setups for a RAG app against human-labelled queries and fails the build when quality drops. Hybrid search came out best; the reranker made it worse and far slower.',
     tech: ['Python', 'FastEmbed', 'NumPy', 'GitHub Actions'],
@@ -27,7 +26,6 @@ const projects = [
   },
   {
     title: 'Kiln',
-    shot: '/shots/kiln.jpg',
     type: 'Resume Roaster',
     desc: 'Roasts your resume the way a recruiter would read it, then rewrites the weakest bullets. Add a job description and it also gives a match score with the arithmetic shown and the skills you are missing. Rewrites that do not match a real line of the resume are dropped.',
     tech: ['React', 'FastAPI', 'Embeddings', 'OpenRouter'],
@@ -140,31 +138,18 @@ export default function App() {
 
       <section id="work" className="work">
         <h2>Work</h2>
-        {projects.filter((p) => p.shot).map((p) => (
-          <article className="feature" key={p.title}>
-            <a className="feature-shot" href={p.href} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
-              <img src={p.shot} alt="" loading="lazy" width="1400" height="875" />
-            </a>
-            <div className="feature-text">
-              <h3>{p.title} <span>{p.type}</span></h3>
-              <p className="desc">{p.desc}</p>
-              <p className="tech">{p.tech.join(' · ')}</p>
-              <div className="feature-links">
-                <a className="glass-btn" href={p.href} target="_blank" rel="noopener noreferrer">{p.cta} ↗</a>
-                {p.source && <a className="text-link" href={p.source} target="_blank" rel="noopener noreferrer">Source ↗</a>}
-              </div>
-            </div>
-          </article>
-        ))}
         <ul className="rows">
-          {projects.filter((p) => !p.shot).map((p) => (
+          {projects.map((p) => (
             <li key={p.title}>
-              <a href={p.href} target="_blank" rel="noopener noreferrer">
-                <h3>{p.title} <span>{p.type}</span></h3>
+              <h3>{p.title} <span>{p.type}</span></h3>
+              <div>
                 <p className="desc">{p.desc}</p>
                 <p className="tech">{p.tech.join(' · ')}</p>
-                <span className="row-cta">{p.cta} ↗</span>
-              </a>
+                <p className="row-links">
+                  <a href={p.href} target="_blank" rel="noopener noreferrer">{p.cta} ↗</a>
+                  {p.source && <a href={p.source} target="_blank" rel="noopener noreferrer">Source ↗</a>}
+                </p>
+              </div>
             </li>
           ))}
         </ul>

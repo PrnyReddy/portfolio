@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { motion, useScroll, useSpring, useTransform } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -16,9 +16,8 @@ const heat = { light: heatScale(palette.accent), dark: heatScale(palette.accent)
 
 const projects = [
   {
-    n: '01',
-    hueVar: '--h1',
     title: 'Retrieval Gate',
+    shot: '/shots/rag.jpg',
     type: 'RAG Evaluation',
     desc: 'Scores four search setups for a RAG app against human-labelled queries and fails the build when quality drops. Hybrid search came out best; the reranker made it worse and far slower.',
     tech: ['Python', 'FastEmbed', 'NumPy', 'GitHub Actions'],
@@ -27,9 +26,8 @@ const projects = [
     source: 'https://github.com/PrnyReddy/retrieval-gate',
   },
   {
-    n: '02',
-    hueVar: '--h2',
     title: 'Kiln',
+    shot: '/shots/kiln.jpg',
     type: 'Resume Roaster',
     desc: 'Roasts your resume the way a recruiter would read it, then rewrites the weakest bullets. Add a job description and it also gives a match score with the arithmetic shown and the skills you are missing. Rewrites that do not match a real line of the resume are dropped.',
     tech: ['React', 'FastAPI', 'Embeddings', 'OpenRouter'],
@@ -38,8 +36,6 @@ const projects = [
     source: 'https://github.com/PrnyReddy/kiln',
   },
   {
-    n: '03',
-    hueVar: '--h1',
     title: 'Collaborative Whiteboard',
     type: 'Full-Stack Application',
     desc: 'Real-time collaborative whiteboard: multiple users draw and brainstorm together over socket communication.',
@@ -48,8 +44,6 @@ const projects = [
     cta: 'Live demo',
   },
   {
-    n: '04',
-    hueVar: '--h2',
     title: 'Multi-Agent Course Summarizer',
     type: 'AI & GenAI System',
     desc: 'Multi-agent LLM pipeline that turns YouTube videos or text into summaries, quizzes and glossaries, with model routing, retries and Redis caching.',
@@ -58,8 +52,6 @@ const projects = [
     cta: 'Source code',
   },
   {
-    n: '05',
-    hueVar: '--h1',
     title: 'Jupiter Router Explorer',
     type: 'Hackathon Project',
     desc: 'Visualizes and compares Jupiter token-swap routes on Solana, with route graphs, price impact and slippage details. Built for the Namaste Jupiverse hackathon.',
@@ -85,9 +77,6 @@ export default function App() {
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24 })
   const hue = useTransform(scrollYProgress, [0, 1], ['hue-rotate(0deg)', 'hue-rotate(0deg)'])
 
-  const trackRef = useRef(null)
-  const pinRef = useRef(null)
-
   useEffect(() => {
     // specular highlight follows the pointer across any glass surface
     const onMove = (e) => {
@@ -105,26 +94,6 @@ export default function App() {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduce) return
     const ctx = gsap.context(() => {
-      const track = trackRef.current
-      // pinned horizontal scroll: move the track left by its overflow
-      gsap.to(track, {
-        x: () => -(track.scrollWidth - window.innerWidth),
-        ease: 'none',
-        scrollTrigger: {
-          trigger: pinRef.current,
-          pin: true,
-          scrub: 0.6,
-          end: () => '+=' + (track.scrollWidth - window.innerWidth),
-          invalidateOnRefresh: true,
-        },
-      })
-      gsap.to('.work-progress', {
-        scaleX: 1, ease: 'none',
-        scrollTrigger: { trigger: pinRef.current, start: 'top top', end: () => '+=' + (track.scrollWidth - window.innerWidth), scrub: true },
-      })
-      gsap.utils.toArray('.project .num').forEach((n) =>
-        gsap.to(n, { xPercent: -25, ease: 'none', scrollTrigger: { trigger: pinRef.current, scrub: true, start: 'top top', end: () => '+=' + (track.scrollWidth - window.innerWidth) } })
-      )
       gsap.from('.skills h2, .activity h2', {
         yPercent: 60, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1,
         scrollTrigger: { trigger: '.skills', start: 'top 80%' },
@@ -169,27 +138,36 @@ export default function App() {
 
       <Hero />
 
-      <section id="work" className="pin" ref={pinRef}>
-        <div className="work-progress" aria-hidden="true" />
-        <div className="track" ref={trackRef}>
-          <div className="panel intro">
-            <h2>Selected<br />Work</h2>
-            <p>Scroll →</p>
-          </div>
-          {projects.map((p) => (
-            <article className="panel project" key={p.n} style={{ '--h': `var(${p.hueVar})` }}>
-              <span className="num">{p.n}</span>
-              <div className="project-card glass">
-                <p className="eyebrow">{p.type}</p>
-                <h3>{p.title}</h3>
-                <p className="desc">{p.desc}</p>
-                <ul>{p.tech.map((t) => <li key={t} className="glass-chip">{t}</li>)}</ul>
+      <section id="work" className="work">
+        <h2>Work</h2>
+        {projects.filter((p) => p.shot).map((p) => (
+          <article className="feature" key={p.title}>
+            <a className="feature-shot" href={p.href} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
+              <img src={p.shot} alt="" loading="lazy" width="1400" height="875" />
+            </a>
+            <div className="feature-text">
+              <h3>{p.title} <span>{p.type}</span></h3>
+              <p className="desc">{p.desc}</p>
+              <p className="tech">{p.tech.join(' · ')}</p>
+              <div className="feature-links">
                 <a className="glass-btn" href={p.href} target="_blank" rel="noopener noreferrer">{p.cta} ↗</a>
-                {p.source && <a className="glass-btn" style={{ marginLeft: '.75rem' }} href={p.source} target="_blank" rel="noopener noreferrer">Source ↗</a>}
+                {p.source && <a className="text-link" href={p.source} target="_blank" rel="noopener noreferrer">Source ↗</a>}
               </div>
-            </article>
+            </div>
+          </article>
+        ))}
+        <ul className="rows">
+          {projects.filter((p) => !p.shot).map((p) => (
+            <li key={p.title}>
+              <a href={p.href} target="_blank" rel="noopener noreferrer">
+                <h3>{p.title} <span>{p.type}</span></h3>
+                <p className="desc">{p.desc}</p>
+                <p className="tech">{p.tech.join(' · ')}</p>
+                <span className="row-cta">{p.cta} ↗</span>
+              </a>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
       <section id="skills" className="skills">

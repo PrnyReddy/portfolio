@@ -16,13 +16,13 @@ const heat = { light: heatScale(palette.accent), dark: heatScale(palette.accent)
 
 const projects = [
   {
-    title: 'Retrieval Gate',
-    type: 'RAG Evaluation',
-    desc: 'Scores four search setups for a RAG app against human-labelled queries and fails the build when quality drops. Hybrid search came out best; the reranker made it worse and far slower.',
-    tech: ['Python', 'FastEmbed', 'NumPy', 'GitHub Actions'],
-    href: 'https://rag.prny.tech',
-    cta: 'Open the report',
-    source: 'https://github.com/PrnyReddy/retrieval-gate',
+    title: 'Agent Eval Gate',
+    type: 'AI Agent Evaluation',
+    desc: 'A CI gate for AI agents that grades the database the agent leaves behind, not what it says. It catches replies that claim actions that never happened, and fails a pull request only when the pass rate drops further than run-to-run noise explains.',
+    tech: ['Python', 'OpenTelemetry', 'LLM judge', 'GitHub Actions'],
+    href: 'https://prnyreddy.github.io/agent-eval-gate/',
+    cta: 'See the results',
+    source: 'https://github.com/PrnyReddy/agent-eval-gate',
   },
   {
     title: 'Kiln',
@@ -32,6 +32,24 @@ const projects = [
     href: 'https://kiln.prny.tech',
     cta: 'Try it live',
     source: 'https://github.com/PrnyReddy/kiln',
+  },
+  {
+    title: 'MCP Gate',
+    type: 'AI Security',
+    desc: 'A local security gateway for MCP servers. It removes poisoned tools, pins each tool description to catch silent changes, and enforces a per-tool policy. Flags 67% of poisoned tools on the public MCPTox benchmark with 0.8% false positives, and lists what it misses.',
+    tech: ['Python', 'MCP', 'GitHub Actions'],
+    href: 'https://prnyreddy.github.io/mcp-gate/',
+    cta: 'See the results',
+    source: 'https://github.com/PrnyReddy/mcp-gate',
+  },
+  {
+    title: 'Retrieval Gate',
+    type: 'RAG Evaluation',
+    desc: 'Scores four search setups for a RAG app against human-labelled queries and fails the build when quality drops. Hybrid search came out best; the reranker made it worse and far slower.',
+    tech: ['Python', 'FastEmbed', 'NumPy', 'GitHub Actions'],
+    href: 'https://rag.prny.tech',
+    cta: 'Open the report',
+    source: 'https://github.com/PrnyReddy/retrieval-gate',
   },
   {
     title: 'Collaborative Whiteboard',
@@ -47,14 +65,6 @@ const projects = [
     desc: 'Multi-agent LLM pipeline that turns YouTube videos or text into summaries, quizzes and glossaries, with model routing, retries and Redis caching.',
     tech: ['FastAPI', 'LangChain', 'Whisper', 'Redis', 'Streamlit'],
     href: 'https://github.com/Prnyreddy/ai-summarizer',
-    cta: 'Source code',
-  },
-  {
-    title: 'Jupiter Router Explorer',
-    type: 'Hackathon Project',
-    desc: 'Visualizes and compares Jupiter token-swap routes on Solana, with route graphs, price impact and slippage details. Built for the Namaste Jupiverse hackathon.',
-    tech: ['Next.js', 'ReactFlow', 'Solana Web3.js', 'Tailwind'],
-    href: 'https://github.com/Prnyreddy/token_routes',
     cta: 'Source code',
   },
 ]

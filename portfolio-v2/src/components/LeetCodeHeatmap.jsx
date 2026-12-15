@@ -55,7 +55,7 @@ export const LeetCodeHeatmap = ({ username, theme, blockSize, blockMargin, fontS
       hideColorLegend={false}
       hideMonthLabels={false}
       labels={{
-        totalCount: `Total submissions: ${data.reduce((acc, curr) => acc + curr.count, 0)}`,
+        totalCount: '{{count}} submissions in the last year',
       }}
     />
   );

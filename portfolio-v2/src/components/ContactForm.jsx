@@ -57,10 +57,10 @@ export default function ContactForm() {
         <textarea name="message" required rows={5} maxLength={2000} />
       </label>
       <input name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
-      <button type="submit" className="interactive glass-btn" disabled={status === 'sending'}>
-        {status === 'sending' ? 'Sending…' : 'Send message ↗'}
+      <button type="submit" className="btn-primary" disabled={status === 'sending'}>
+        {status === 'sending' ? 'Sending…' : 'Send message'}
       </button>
-      <p className="form-status" role="status" aria-live="polite">
+      <p className={status === 'error' ? 'form-status error' : 'form-status'} role="status" aria-live="polite">
         {status === 'sent' && 'Thanks! Your message is on its way.'}
         {status === 'error' && `Something went wrong. Please email ${EMAIL} directly.`}
       </p>

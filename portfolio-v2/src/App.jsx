@@ -1,208 +1,220 @@
-import { useEffect } from 'react'
-import { motion, useScroll, useSpring, useTransform } from 'framer-motion'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useEffect, useState } from 'react'
+import { Activity, ArrowUpRight, ChevronRight, FolderGit2, Github, Layers, Linkedin, Send } from 'lucide-react'
 import GitHubCalendar from 'react-github-calendar'
-import Hero from './components/Hero'
-import ContactForm from './components/ContactForm'
-import { applyPalette, heatScale, palette } from './theme'
 import { LeetCodeHeatmap } from './components/LeetCodeHeatmap'
+import ContactForm from './components/ContactForm'
 
-gsap.registerPlugin(ScrollTrigger)
-
-
-applyPalette()
-const heat = { light: heatScale(palette.accent), dark: heatScale(palette.accent) }
+// indigo ramps for the activity calendars, empty cell first
+const heat = {
+  dark: ['#1c1d23', '#2e3166', '#454aa6', '#5b5fe6', '#9da0ff'],
+  light: ['#f0f0f3', '#c9cbf7', '#9da0ff', '#7b7ff6', '#4a4ed8'],
+}
 
 const projects = [
   {
     title: 'Agent Eval Gate',
-    type: 'AI Agent Evaluation',
+    summary: 'In a 15-task test store, it caught an agent claiming a refund it never made. A naive gate fails 70% of unchanged runs; this one fails none.',
+    latest: true,
+    type: 'Agent evaluation',
     desc: 'A CI gate for AI agents that grades the database the agent leaves behind, not what it says. It catches replies that claim actions that never happened, and fails a pull request only when the pass rate drops further than run-to-run noise explains.',
     tech: ['Python', 'OpenTelemetry', 'LLM judge', 'GitHub Actions'],
     href: 'https://prnyreddy.github.io/agent-eval-gate/',
-    cta: 'See the results',
+    cta: 'See results',
     source: 'https://github.com/PrnyReddy/agent-eval-gate',
   },
   {
     title: 'Kiln',
-    type: 'Resume Roaster',
-    desc: 'Roasts your resume the way a recruiter would read it, then rewrites the weakest bullets. Add a job description and it also gives a match score with the arithmetic shown and the skills you are missing. Rewrites that do not match a real line of the resume are dropped.',
+    summary: 'Live resume roaster. The match score shows its arithmetic, and invented rewrites are dropped.',
+    latest: true,
+    type: 'GenAI web app',
+    desc: 'Upload a PDF or paste a resume for a straight roast and sharper bullets. Add a job description and it also returns a 0-100 match score built from skill coverage and embedding similarity, plus the skills the job asks for that you never mention. Nothing is stored.',
     tech: ['React', 'FastAPI', 'Embeddings', 'OpenRouter'],
     href: 'https://kiln.prny.tech',
-    cta: 'Try it live',
+    cta: 'Open app',
     source: 'https://github.com/PrnyReddy/kiln',
   },
   {
     title: 'MCP Gate',
-    type: 'AI Security',
-    desc: 'A local security gateway for MCP servers. It removes poisoned tools, pins each tool description to catch silent changes, and enforces a per-tool policy. Flags 67% of poisoned tools on the public MCPTox benchmark with 0.8% false positives, and lists what it misses.',
+    summary: 'Flags 67% of poisoned tools on the public MCPTox benchmark at 0.8% false positives, fully offline.',
+    latest: true,
+    type: 'AI security',
+    desc: 'A local security gateway that sits between an MCP client and a server. It removes poisoned tools, pins each tool description to catch silent changes, enforces a per-tool policy, checks bearer tokens, and writes an audit line for every decision. The results page lists what it misses.',
     tech: ['Python', 'MCP', 'GitHub Actions'],
     href: 'https://prnyreddy.github.io/mcp-gate/',
-    cta: 'See the results',
+    cta: 'See results',
     source: 'https://github.com/PrnyReddy/mcp-gate',
   },
   {
     title: 'Retrieval Gate',
-    type: 'RAG Evaluation',
-    desc: 'Scores four search setups for a RAG app against human-labelled queries and fails the build when quality drops. Hybrid search came out best; the reranker made it worse and far slower.',
+    summary: 'On a public labelled benchmark, hybrid search scored best. The reranker made results worse and was about 300x slower.',
+    latest: true,
+    type: 'RAG evaluation',
+    desc: 'Scores keyword, vector, hybrid and reranked search on 300 human-labelled queries over 5,183 documents, with 95% intervals to separate real gains from noise. A CI gate fails the build when retrieval quality drops.',
     tech: ['Python', 'FastEmbed', 'NumPy', 'GitHub Actions'],
     href: 'https://rag.prny.tech',
-    cta: 'Open the report',
+    cta: 'See results',
     source: 'https://github.com/PrnyReddy/retrieval-gate',
   },
   {
     title: 'Collaborative Whiteboard',
-    type: 'Full-Stack Application',
-    desc: 'Real-time collaborative whiteboard: multiple users draw and brainstorm together over socket communication.',
+    summary: 'Draw together in real time; every stroke syncs to every open browser.',
+    type: 'Real-time web app',
+    desc: 'Share a room link and draw together with pens, shapes, an eraser, and undo and redo. A Node.js server relays every stroke over Socket.io and shows who is connected.',
     tech: ['React', 'Node.js', 'Socket.io', 'Express'],
     href: 'https://board.prny.tech',
-    cta: 'Live demo',
+    cta: 'Open app',
+    source: 'https://github.com/PrnyReddy/whiteboard',
   },
   {
     title: 'Multi-Agent Course Summarizer',
-    type: 'AI & GenAI System',
+    summary: 'Agents turn a YouTube lecture or text into a summary, quiz and glossary.',
+    type: 'Multi-agent LLM',
     desc: 'Multi-agent LLM pipeline that turns YouTube videos or text into summaries, quizzes and glossaries, with model routing, retries and Redis caching.',
     tech: ['FastAPI', 'LangChain', 'Whisper', 'Redis', 'Streamlit'],
-    href: 'https://github.com/Prnyreddy/ai-summarizer',
-    cta: 'Source code',
+    href: 'https://github.com/PrnyReddy/ai-summarizer',
+    cta: 'Source',
   },
 ]
 
 const skills = [
   ['Languages', 'JavaScript, TypeScript, Python, C++, SQL'],
-  ['Frontend', 'React.js, Redux'],
-  ['Backend', 'Node.js, Express.js, FastAPI, Kafka, REST, JWT'],
+  ['Frontend', 'React, Redux'],
+  ['Backend', 'Node.js, Express, FastAPI, Kafka, REST, JWT'],
   ['AI & GenAI', 'LLMs, RAG, LangChain, AutoGen, Azure OpenAI, AWS Bedrock'],
   ['Data', 'PostgreSQL, Elasticsearch, Redis, Databricks'],
   ['DevOps', 'Docker, Kubernetes, Jenkins, AWS, GitHub Actions'],
 ]
 
+const icon = { size: 16, strokeWidth: 1.7 }
+
+const views = [
+  { id: 'work', label: 'Work', Icon: FolderGit2, count: projects.length },
+  { id: 'stack', label: 'Stack', Icon: Layers },
+  { id: 'activity', label: 'Activity', Icon: Activity },
+  { id: 'contact', label: 'Contact', Icon: Send },
+]
+
+// project initials on a hue-hashed tile; the hash skips 40-80deg so no tile turns yellow
+const tile = (title) => {
+  let h = 0
+  for (const c of title) h = (h * 31 + c.charCodeAt(0)) % 320
+  if (h >= 40) h += 40
+  return { background: `hsl(${h} 42% 34%)` }
+}
+const initials = (title) => title.split(' ').slice(0, 2).map((w) => w[0]).join('')
+
+function ProjectRow({ p }) {
+  return (
+    <details className="row">
+      <summary>
+        <span className="tile" style={tile(p.title)} aria-hidden="true">{initials(p.title)}</span>
+        <span className="row-main">
+          <span className="row-title">{p.title}</span>
+          <span className="row-summary">{p.summary}</span>
+        </span>
+        <span className="row-type">{p.type}</span>
+        <span className="row-tags">{p.tech.slice(0, 3).map((t) => <span className="tag" key={t}>{t}</span>)}</span>
+        <ChevronRight {...icon} className="chev" aria-hidden="true" />
+      </summary>
+      <div className="row-body">
+        <p>{p.desc}</p>
+        <p className="row-tech">{p.tech.join(' · ')}</p>
+        <div className="row-actions">
+          <a className="btn btn-primary" href={p.href} target="_blank" rel="noopener noreferrer">{p.cta}<ArrowUpRight {...icon} aria-hidden="true" /></a>
+          {p.source && <a className="btn" href={p.source} target="_blank" rel="noopener noreferrer">Source<ArrowUpRight {...icon} aria-hidden="true" /></a>}
+        </div>
+      </div>
+    </details>
+  )
+}
+
 export default function App() {
-
-
-  const { scrollYProgress } = useScroll()
-  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24 })
-  const hue = useTransform(scrollYProgress, [0, 1], ['hue-rotate(0deg)', 'hue-rotate(0deg)'])
+  const [current, setCurrent] = useState('work')
 
   useEffect(() => {
-    // specular highlight follows the pointer across any glass surface
-    const onMove = (e) => {
-      const el = e.target.closest?.('.glass')
-      if (!el) return
-      const r = el.getBoundingClientRect()
-      el.style.setProperty('--mx', `${e.clientX - r.left}px`)
-      el.style.setProperty('--my', `${e.clientY - r.top}px`)
-    }
-    window.addEventListener('pointermove', onMove)
-    return () => window.removeEventListener('pointermove', onMove)
+    // highlight the sidebar item for the section in view
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setCurrent(e.target.id)),
+      { rootMargin: '-40% 0px -55% 0px' },
+    )
+    views.forEach((v) => io.observe(document.getElementById(v.id)))
+    return () => io.disconnect()
   }, [])
 
-  useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduce) return
-    const ctx = gsap.context(() => {
-      gsap.from('.skills h2, .activity h2', {
-        yPercent: 60, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1,
-        scrollTrigger: { trigger: '.skills', start: 'top 80%' },
-      })
-      gsap.from('.heat', {
-        opacity: 0, y: 40, stagger: 0.15, duration: 0.8, ease: 'power3.out',
-        scrollTrigger: { trigger: '.activity', start: 'top 70%' },
-      })
-      gsap.from('.skill-row', {
-        opacity: 0, y: 40, stagger: 0.1, duration: 0.8, ease: 'power3.out',
-        scrollTrigger: { trigger: '.skills', start: 'top 75%' },
-      })
-      gsap.from('.contact h2 span', {
-        yPercent: 110, stagger: 0.12, duration: 1, ease: 'power4.out',
-        scrollTrigger: { trigger: '.contact', start: 'top 70%' },
-      })
-    })
-    return () => ctx.revert()
-  }, [])
+  const groups = [['Latest', projects.filter((p) => p.latest)], ['Earlier', projects.filter((p) => !p.latest)]]
 
   return (
-    <>
-      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
-        <filter id="lg" x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="3" result="n" />
-          <feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </svg>
-      <motion.div className="aurora" style={{ filter: hue }} aria-hidden="true"><span /><span /><span /></motion.div>
-      <div className="grain" aria-hidden="true" />
-      <motion.div className="progress" style={{ scaleX: progress }} />
-
-      <nav className="nav glass glass-lens">
-        <span>PR</span>
-        <div>
-          <a href="#work">Work</a>
-          <a href="#skills">Skills</a>
-          <a href="#activity">Activity</a>
-          <a href="#contact">Contact</a>
-        </div>
-      </nav>
-
-      <Hero />
-
-      <section id="work" className="work">
-        <h2>Work</h2>
-        <ul className="rows">
-          {projects.map((p) => (
-            <li key={p.title}>
-              <h3>{p.title} <span>{p.type}</span></h3>
-              <div>
-                <p className="desc">{p.desc}</p>
-                <p className="tech">{p.tech.join(' · ')}</p>
-                <p className="row-links">
-                  <a href={p.href} target="_blank" rel="noopener noreferrer">{p.cta} ↗</a>
-                  {p.source && <a href={p.source} target="_blank" rel="noopener noreferrer">Source ↗</a>}
-                </p>
-              </div>
-            </li>
+    <div className="shell">
+      <aside className="sidebar">
+        <a className="brand" href="#top">
+          <span className="logo" aria-hidden="true">PR</span>Pranay Reddy
+        </a>
+        <nav aria-label="Sections">
+          {views.map(({ id, label, Icon, count }) => (
+            <a key={id} href={`#${id}`} className={current === id ? 'nav-item current' : 'nav-item'} aria-current={current === id ? 'true' : undefined}>
+              <Icon {...icon} aria-hidden="true" />
+              {label}
+              {count && <span className="count">{count}</span>}
+            </a>
           ))}
-        </ul>
-      </section>
+        </nav>
+        <div className="sidebar-foot">
+          <p className="status"><span className="status-dot" aria-hidden="true" />Open to work</p>
+        </div>
+      </aside>
 
-      <section id="skills" className="skills">
-        <h2>Stack</h2>
-        <div className="skills-grid">
-        {skills.map(([k, v]) => (
-          <div className="skill-row glass" key={k}>
-            <span>{k}</span>
-            <p>{v}</p>
+      <main id="top">
+        <header className="intro">
+          <h1>Pranay Reddy</h1>
+          <p className="role">Full-stack, data and GenAI engineer</p>
+          <p className="lede">I build web apps and the AI features inside them. Two years of professional experience, open to roles in India and remote.</p>
+          <div className="intro-actions">
+            <a className="btn btn-primary" href="#contact"><Send {...icon} aria-hidden="true" />Get in touch</a>
+            <a className="btn" href="https://github.com/PrnyReddy" target="_blank" rel="noopener noreferrer"><Github {...icon} aria-hidden="true" />GitHub</a>
+            <a className="btn" href="https://linkedin.com/in/prnyreddy" target="_blank" rel="noopener noreferrer"><Linkedin {...icon} aria-hidden="true" />LinkedIn</a>
           </div>
-        ))}
-        </div>
-      </section>
+        </header>
 
-      <section id="activity" className="activity">
-        <h2>Activity</h2>
-        <div className="heat glass">
-          <p className="eyebrow">GitHub</p>
-          <GitHubCalendar username="prnyreddy" colorScheme="dark" blockSize={13} blockMargin={4} fontSize={12} theme={heat} />
-        </div>
-        <div className="heat glass leetcode-wrapper">
-          <p className="eyebrow">LeetCode</p>
-          <LeetCodeHeatmap username="prnyreddy" blockSize={13} blockMargin={4} fontSize={12} theme={heat} />
-        </div>
-      </section>
+        <section id="work" aria-labelledby="work-h">
+          <div className="view-head"><h2 id="work-h">Work</h2><span className="count">{projects.length}</span></div>
+          {groups.map(([name, list]) => (
+            <div key={name}>
+              <h3 className={name === 'Latest' ? 'group new' : 'group'}>{name}<span className="count">{list.length}</span></h3>
+              {list.map((p) => <ProjectRow key={p.title} p={p} />)}
+            </div>
+          ))}
+        </section>
 
-      <section id="contact" className="contact">
-        <div className="big-marquee" aria-hidden="true">
-          <div>{Array.from({ length: 8 }, (_, n) => <span key={n}>Open to work ✦ </span>)}</div>
-        </div>
-        <h2>
-          <span className="mask"><span>Let&apos;s build</span></span>
-          <span className="mask"><span style={{ color: 'var(--accent)' }}>something.</span></span>
-        </h2>
-        <ContactForm />
-        <div className="links">
-          <a href="https://github.com/Prnyreddy" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://linkedin.com/in/prnyreddy" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        </div>
-      </section>
-    </>
+        <section id="stack" aria-labelledby="stack-h">
+          <div className="view-head"><h2 id="stack-h">Stack</h2></div>
+          {skills.map(([k, v]) => (
+            <div className="stack-row" key={k}>
+              <span className="stack-label">{k}</span>
+              <span className="row-tags">{v.split(', ').map((t) => <span className="tag" key={t}>{t}</span>)}</span>
+            </div>
+          ))}
+        </section>
+
+        <section id="activity" aria-labelledby="activity-h">
+          <div className="view-head"><h2 id="activity-h">Activity</h2></div>
+          <div className="heat">
+            <h3 className="group">GitHub</h3>
+            <GitHubCalendar username="prnyreddy" blockSize={12} blockMargin={4} fontSize={12} theme={heat} />
+          </div>
+          <div className="heat leetcode-wrapper">
+            <h3 className="group">LeetCode</h3>
+            <LeetCodeHeatmap username="prnyreddy" blockSize={12} blockMargin={4} fontSize={12} theme={heat} />
+          </div>
+        </section>
+
+        <section id="contact" aria-labelledby="contact-h">
+          <div className="view-head"><h2 id="contact-h">Contact</h2></div>
+          <div className="contact-body">
+            <p className="lede">Have a role in mind? Leave a message and I'll get back to you by email.</p>
+            <ContactForm />
+          </div>
+        </section>
+      </main>
+    </div>
   )
 }
